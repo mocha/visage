@@ -170,12 +170,15 @@ fn send_text_info(pamh: *mut libc::c_void, text: &str) {
 
 /// Connect to the system bus and call `Visage1.Verify(username)`.
 ///
-/// Uses a 3-second method timeout to prevent login hangs if the daemon is stuck.
+/// Uses a 15-second method timeout to prevent login hangs if the daemon is stuck. It must
+/// outlast the daemon's own capture timeout (10s default): a real verify (IR emitter on,
+/// warmup frames, 3 matched frames) takes ~4s on an HP OmniBook IR camera, which a 3s
+/// limit cut off, so PAM fell back to the password even though the face matched.
 /// Returns `Ok(false)` if the daemon responds but finds no match.
 /// Returns `Err` if the daemon is not running, the call fails, or times out.
 fn verify_face(username: &str) -> Result<bool, Box<dyn std::error::Error>> {
     let conn = zbus::blocking::connection::Builder::system()?
-        .method_timeout(std::time::Duration::from_secs(3))
+        .method_timeout(std::time::Duration::from_secs(15))
         .build()?;
     let proxy = VisageProxyBlocking::new(&conn)?;
     let matched = proxy.verify(username)?;

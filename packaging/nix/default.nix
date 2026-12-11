@@ -14,6 +14,7 @@
 , pkg-config
 , pam
 , dbus
+, sqlite
 , onnxruntime
 , makeWrapper
 , substituteAll ? null
@@ -30,7 +31,8 @@ rustPlatform.buildRustPackage {
   # bindgenHook: v4l2-sys-mit runs bindgen at build time, which needs libclang
   # (sets LIBCLANG_PATH). pkg-config locates pam/dbus.
   nativeBuildInputs = [ pkg-config rustPlatform.bindgenHook makeWrapper ];
-  buildInputs = [ pam dbus ];
+  # sqlite: visaged links the system libsqlite3 (nixpkgs 26.11+).
+  buildInputs = [ pam dbus sqlite ];
 
   # cargo test runs unit tests; integration tests require a camera + daemon.
   # ORT_DYLIB_PATH: with ort load-dynamic, any test that constructs a Session
